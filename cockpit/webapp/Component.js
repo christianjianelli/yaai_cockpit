@@ -117,7 +117,7 @@ sap.ui.define([
 
                 if (that._isDirty) {
 
-                    const resourceBundle = this.getModel("i18n").getResourceBundle();
+                    const resourceBundle = that.getModel("i18n").getResourceBundle();
 
                     var message = resourceBundle.getText("discardChangesQuestion");
                 

@@ -100,11 +100,13 @@ sap.ui.define([
                 
                 if(!modelData.tasks[index]) {
                    
-                    modelData.tools.push(task);
+                    modelData.tasks.push(task);
+
+                    index = modelData.tasks.length - 1;
                 
                 } else {
                     
-                    modelData.tasks[index].task = task;
+                    Object.assign(modelData.tasks[index], task);
                 }
 
                 model.setData(modelData);

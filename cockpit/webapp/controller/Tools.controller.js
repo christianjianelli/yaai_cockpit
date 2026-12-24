@@ -106,12 +106,12 @@ sap.ui.define([
 
             const resourceBundle = view.getModel("i18n").getResourceBundle();
 
-            const selectedTools = [];
+            this._selectedTools = [];
 
             if (selectedItems.length > 0) {
 
                 selectedItems.forEach(element => {
-                    selectedTools.push({ 
+                    this._selectedTools.push({ 
                         className: element.getBindingContext("tools").getProperty("className"),
                         methodName: element.getBindingContext("tools").getProperty("methodName")
                     });
@@ -133,7 +133,7 @@ sap.ui.define([
                             text: resourceBundle.getText("yes"),
                             press: function () {              
                                 this._confirmDialog.setBusy(true);              
-                                this._deleteTools(selectedTools, view);
+                                this._deleteTools(this._selectedTools, view);
                                 this._confirmDialog.setBusy(false);
                                 this._confirmDialog.close();
                             }.bind(this)
@@ -281,6 +281,7 @@ sap.ui.define([
             };
 
             if ( tool.class_name === "" || tool.method_name === "" || tool.description === "") {
+                this.Dialog.setBusy(false);
                 MessageBox.alert(resourceBundle.getText("classNameMethodNameDescriptionRequired"));
                 return;
             }
@@ -555,7 +556,7 @@ sap.ui.define([
                 }
 
                 // Remove deleted tool from the local JSON Model
-                const tools = modelData.tools.filter((tool) => tool.className !== selectedTool.className && tool.methodName !== selectedTool.methodName );
+                const tools = modelData.tools.filter((tool) => tool.className !== selectedTool.className || tool.methodName !== selectedTool.methodName );
 
                 modelData.tools = tools;
 

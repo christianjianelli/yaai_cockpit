@@ -118,7 +118,7 @@ sap.ui.define([
 
                 MessageToast.show(resourceBundle.getText("fillAllRequiredFields"));
 
-                this.Dialog.setBusy(false);
+                view.setBusy(false);
 
                 return;
             }

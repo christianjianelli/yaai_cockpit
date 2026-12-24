@@ -586,7 +586,7 @@ sap.ui.define([
 
                                     msg.content.forEach(contentElement => {
 
-                                        if (element.type === "text") {
+                                        if (contentElement.type === "text") {
 
                                             this.removeLlmTyping();
 
@@ -631,7 +631,7 @@ sap.ui.define([
 
                                             this.removeLlmTyping();
 
-                                            this.addUserMessage(msg.contentElement.text , newMessage.seqno, this._getDateTime(newMessage.msgDate, newMessage.msgTime) );
+                                            this.addUserMessage(contentElement.text , newMessage.seqno, this._getDateTime(newMessage.msgDate, newMessage.msgTime) );
 
                                             responseData.chat.files.forEach(file => {
                                                 if (file.seqno === newMessage.seqno) {
@@ -795,7 +795,7 @@ sap.ui.define([
 
                                     msg.content.forEach(contentElement => {
 
-                                        if (element.type === "text") {
+                                        if (contentElement.type === "text") {
 
                                             this.removeLlmTyping();
 
@@ -851,7 +851,7 @@ sap.ui.define([
 
                                     msg.content.forEach(contentElement => {
 
-                                        if (element.type === "text") {
+                                        if (contentElement.type === "text") {
 
                                             this.removeLlmTyping();
 
@@ -900,7 +900,7 @@ sap.ui.define([
 
                                     msg.content.forEach(contentElement => {
 
-                                        if (element.type === "text") {
+                                        if (contentElement.type === "text") {
 
                                             this.removeLlmTyping();
 

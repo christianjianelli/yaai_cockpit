@@ -130,6 +130,8 @@ sap.ui.define([
                 return;
             }
 
+            this._selectedAsyncTaskIds = selectedItems.map(item => item.getBindingContext("async").getProperty("id"));
+
             if (!this._confirmDialog) {
                     
                 this._confirmDialog = new Dialog({
@@ -142,8 +144,7 @@ sap.ui.define([
                         text: resourceBundle.getText("yes"),
                         press: async function () {         
                             this._confirmDialog.setBusy(true);              
-                            for (const item of selectedItems) {
-                                const asyncTaskId = item.getBindingContext("async").getProperty("id")
+                            for (const asyncTaskId of this._selectedAsyncTaskIds) {
                                 await this._cancel(asyncTaskId);
                             }
                             if (table) {

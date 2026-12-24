@@ -102,12 +102,12 @@ sap.ui.define([
 
             const resourceBundle = view.getModel("i18n").getResourceBundle();
 
-            const selectedAgents = [];
+            this._selectedAgents = [];
 
             if (selectedItems.length > 0) {
 
                 selectedItems.forEach(element => {
-                    selectedAgents.push({ 
+                    this._selectedAgents.push({ 
                         id: element.getBindingContext("agents").getProperty("id")
                     });
                 }); 
@@ -124,7 +124,7 @@ sap.ui.define([
                             text: resourceBundle.getText("yes"),
                             press: function () {              
                                 this._confirmDialog.setBusy(true);              
-                                this._deleteAgents(selectedAgents, view);
+                                this._deleteAgents(this._selectedAgents, view);
                                 this._confirmDialog.setBusy(false);
                                 this._confirmDialog.close();
                                 if (table) {
