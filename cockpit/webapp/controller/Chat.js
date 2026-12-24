@@ -213,6 +213,11 @@ sap.ui.define([
 
 			},
 
+            /**
+             * Send the user prompt and wait for the answer.
+             * Returns false if the message could not be sent. In this case the attachments
+             * are kept, so the user can send the message again.
+             */
             sendUserPromptAsync: async function(userPrompt, api, apikey, agentId = '') {
 
                 let responseData = {};
@@ -230,7 +235,20 @@ sap.ui.define([
                     files:[]
                 };
 
-                asyncChat.files = await this._getAttachmentsAsBase64();
+                try {
+
+                    asyncChat.files = await this._getAttachmentsAsBase64();
+
+                } catch (error) {
+
+                    // A file may have been moved or deleted after it was attached
+                    console.error('Operation failed:', error);
+
+                    MessageBox.error(this._resourceBundle.getText("operationFailed"));
+
+                    return false;
+
+                }
 
                 let endpoint = this.getEndpoint('async_chat');
 
@@ -241,15 +259,29 @@ sap.ui.define([
 
                 this.addLlmTyping();
 
-                //console.log(JSON.stringify(asyncChat));
-
-                //const container = document.querySelector('#aaic-chat-message-container');
-                
-                //container.querySelectorAll('.aaic-attachment-ghost-temp').forEach(btn => btn.remove());
-                
+                // Take the attachments out of the input area. From here on, new files belong to the next message
                 const attachmentsContainer = document.querySelector('#aaic-chat-attachments-container');
 
-                attachmentsContainer.innerHTML = '';
+                const sentAttachments = [...this.attachments];
+
+                const sentGhosts = [...attachmentsContainer.children];
+
+                this.attachments.clear();
+
+                attachmentsContainer.replaceChildren();
+
+                const undoSend = () => {
+
+                    this.removeLlmTyping();
+
+                    // Discard temporary user message rendered
+                    document.getElementById('aaic-chat-message-0')?.remove();
+
+                    sentAttachments.forEach(([id, file]) => this.attachments.set(id, file));
+
+                    attachmentsContainer.prepend(...sentGhosts);
+
+                };
 
                 try {
 
@@ -261,11 +293,9 @@ sap.ui.define([
 
                     taskId = responseData.taskId;
 
-                    this.chatId = responseData.chatId;
-
-                    this.attachments.clear();
-
-                    //console.log(responseData);
+                    if (responseData.chatId) {
+                        this.chatId = responseData.chatId;
+                    }
 
                 } catch (error) {
                     
@@ -274,9 +304,9 @@ sap.ui.define([
 
                     MessageBox.error(this._resourceBundle.getText("operationFailed"));
 
-                    this.removeLlmTyping();
+                    undoSend();
 
-                    return;
+                    return false;
                     
                 }
 
@@ -290,22 +320,26 @@ sap.ui.define([
 
                         MessageBox.error(responseData.error);
 
+                    } else {
+
+                        MessageBox.error(this._resourceBundle.getText("operationFailed"));
+
                     }
 
-                    this.removeLlmTyping();
+                    undoSend();
 
-                    return;
+                    return false;
                 }   
 
-                if (taskId == "" || taskId == " ") {
+                if (!taskId || taskId === " ") {
 
                     console.error('Operation failed!');
 
                     MessageBox.error(this._resourceBundle.getText("operationFailed"));
 
-                    this.removeLlmTyping();
+                    undoSend();
 
-                    return;
+                    return false;
                 } 
 
                 // Poll for status until completed
@@ -314,6 +348,8 @@ sap.ui.define([
                 await this._loadChatMessages();
 
                 this.removeLlmTyping();
+
+                return true;
             },
             
             resumeChat: async function(id = "") {

@@ -302,7 +302,18 @@ sap.ui.define(
         textArea.fireLiveChange();
 
         // Send User Prompt
-        await Chat.sendUserPromptAsync(userPrompt, api, apiKey, agentId);
+        const sent = await Chat.sendUserPromptAsync(userPrompt, api, apiKey, agentId);
+
+        if (!sent) {
+
+          // Give the prompt back, before anything typed in the meantime
+          const newText = textArea.getValue();
+
+          textArea.setValue(newText === "" ? userPrompt : userPrompt + "\n" + newText);
+
+          textArea.fireLiveChange();
+
+        }
 
         for (const buttonId of buttonsIds) {
           const button = view.byId(buttonId);  
