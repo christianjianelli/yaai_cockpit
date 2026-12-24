@@ -596,7 +596,12 @@ sap.ui.define([
 
         onApiSelect: function(event) {
 
-            const selectedIndex = event.getSource().getSelectedIndex();
+            this._selectApi(event.getSource().getSelectedIndex());
+
+        },
+
+        // Shows the fields and the model suggestions of the selected API in the Add Model dialog
+        _selectApi: function(selectedIndex) {
 
             this._selectedApi = selectedIndex;
 
@@ -668,7 +673,7 @@ sap.ui.define([
 
             modelsvh.setData({});
 
-            apiModelData.apis.forEach(element => {
+            apiModelData.apis?.forEach(element => {
                 if (element.disabled === false && element.id === this._apis[selectedIndex]) {
                     modelsvh.setData(element);
                 }
@@ -710,7 +715,7 @@ sap.ui.define([
 
             let isAPIDisabled = false;
 
-            apiModelData.apis.forEach(element => {
+            apiModelData.apis?.forEach(element => {
                 if (element.disabled === true && element.id === agentModel.api) {
                     isAPIDisabled = true;
                 }
@@ -734,17 +739,26 @@ sap.ui.define([
 
             const index = modelData.agents.findIndex( agent => agent.id === this._id );
 
+            // The backend stores only one model per API for each agent
+            if (modelData.agents[index].models.some(element => element.api === agentModel.api)) {
+                const resourceBundle = view.getModel("i18n").getResourceBundle();
+                MessageBox.error(resourceBundle.getText("llmApiAlreadyAssigned"));
+                return;
+            }
+
             modelData.agents[index].models.push(agentModel);
 
             model.updateModelData(modelData);
 
-            apiRBG.setSelectedIndex(0)
+            // Reset the dialog to its initial values
+            apiRBG.setSelectedIndex(0);
+            this._selectApi(0);
             modelInput.setValue("");
             temperatureSlider.setValue(1);
             verbosityRBG.setSelectedIndex(1);
-            thinkRBG.setSelectedIndex(0);
+            thinkRBG.setSelectedIndex(1);
             reasoningRBG.setSelectedIndex(3);
-            maxToolCallsSlider.setValue(5);
+            maxToolCallsSlider.setValue(10);
             
             this.AddModelDialog.close();
 
