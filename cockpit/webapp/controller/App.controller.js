@@ -726,13 +726,18 @@ sap.ui.define(
 
         const view = this.getView();
 
+        const model = view.getModel("apis");
+
+        // The model is shared with the API page: keep the changes the user has not saved yet
+        if (model.hasChanges()) {
+          return;
+        }
+
         const sidePanel = view.byId("_IDAppVBoxChat");
 
         if (sidePanel) {
           sidePanel.setBusy(true);
         }
-
-        const model = view.getModel("apis");
 
         try {
 
@@ -740,7 +745,10 @@ sap.ui.define(
 
           const modelData = await this.fetchData(endpoint);
 
-          model.setModelData(modelData);
+          // No data is returned if the request failed. The user may also have started editing meanwhile
+          if (modelData && modelData.apis && !model.hasChanges()) {
+            model.setModelData(modelData);
+          }
 
           if (sidePanel) {            
             sidePanel.setBusy(false);
@@ -753,6 +761,8 @@ sap.ui.define(
           }
 
           MessageBox.error(error.message);
+
+          const resourceBundle = view.getModel("i18n").getResourceBundle();
 
           const message = new Message({
               message: error.message,
