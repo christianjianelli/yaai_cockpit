@@ -510,10 +510,12 @@ sap.ui.define([
          
             const endpoint = this.getEndpoint('task_flow');
             
-            const responseData = await this.fetchData(endpoint + "&id=" + this._id);
+            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "taskflows");
 
-            if (!Array.isArray(responseData.taskflows)) {
-                view.setBusy(false); 
+            // Without the current data the item must not be changed
+            view.byId("_IDTaskflowButtonEdit").setEnabled(!!responseData);
+
+            if (!responseData) {
                 return;
             }
 
@@ -644,6 +646,8 @@ sap.ui.define([
             } catch (error) {
 
                 view.setBusy(false);
+
+                this.showRequestError(error);
 
             }
         },

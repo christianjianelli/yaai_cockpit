@@ -101,7 +101,7 @@ sap.ui.define([
                 this._setTilesState('Loaded');
 
             } catch (error) {
-                //Do nothing ...
+                this._setTilesState('Failed');
             }
 
         },

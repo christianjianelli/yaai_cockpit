@@ -223,12 +223,7 @@ sap.ui.define([
 
                 this.DocumentVHDialog.setBusy(false);
 
-                const message = new Message({
-                    message: error.message,
-                    type: MessageType.Error
-                });
-                
-                Messaging.addMessages(message);
+                this.showRequestError(error);
 
             }
 		},
@@ -310,12 +305,7 @@ sap.ui.define([
 
                 this.ToolVHDialog.setBusy(false);
 
-                const message = new Message({
-                    message: error.message,
-                    type: MessageType.Error
-                });
-                
-                Messaging.addMessages(message);
+                this.showRequestError(error);
 
             }
 
@@ -387,9 +377,17 @@ sap.ui.define([
                 
                 view.setBusy(true);
                 
-                apisModelData = await this.fetchData(endpoint);           
-                
-                apis.setModelData(apisModelData);
+                try {
+
+                    apisModelData = await this.fetchData(endpoint);
+
+                    apis.setModelData(apisModelData);
+
+                } catch (error) {
+
+                    this.showRequestError(error);
+
+                }
                 
             }
 
@@ -438,12 +436,7 @@ sap.ui.define([
 
                 this.TaskflowsVHDialog.setBusy(false);
 
-                const message = new Message({
-                    message: error.message,
-                    type: MessageType.Error
-                });
-                
-                Messaging.addMessages(message);
+                this.showRequestError(error);
 
             }
 
@@ -975,8 +968,13 @@ sap.ui.define([
                 
                 Messaging.addMessages(message);
 
+                // Without the current data the agent must not be changed
+                view.byId("_IDAgentButtonEdit").setEnabled(false);
+
                 return;
             }
+
+            view.byId("_IDAgentButtonEdit").setEnabled(true);
 
             let model = view.getModel("agents");
 

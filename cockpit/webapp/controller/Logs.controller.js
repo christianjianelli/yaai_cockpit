@@ -123,9 +123,17 @@ sap.ui.define([
           
             const url = endpoint + "&datefrom=" + this._dateFrom + "&dateto=" + this._dateTo + "&timefrom=" + this._timeFrom + "&timeto=" + this._timeTo + "&username=" + username;
 
-            const responseData = await this.fetchData(url);
+            try {
 
-            model.setData(responseData);
+                const responseData = await this.fetchData(url);
+
+                model.setData(responseData);
+
+            } catch (error) {
+
+                this.showRequestError(error);
+
+            }
 
             view.setBusy(false);
 

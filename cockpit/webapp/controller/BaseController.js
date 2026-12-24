@@ -3,11 +3,14 @@ sap.ui.define(
 		"sap/ui/core/UIComponent",
 		"sap/ui/core/mvc/Controller",
 		"sap/ui/core/Messaging",
+		"sap/ui/core/message/Message",
+		"sap/ui/core/message/MessageType",
 		"sap/ui/core/routing/History",
+		"sap/m/MessageBox",
 		"sap/m/MessagePopover",
 		'sap/m/MessageItem'
 	],
-	function (UIComponent, Controller, Messaging, History, MessagePopover, MessageItem) {
+	function (UIComponent, Controller, Messaging, Message, MessageType, History, MessageBox, MessagePopover, MessageItem) {
 		"use strict";
 
 		return Controller.extend("aaic.cockpit.controller.BaseController", {
@@ -118,8 +121,55 @@ sap.ui.define(
 					}
 				} catch (error) {
 					console.log('Error fetching data:', error);
-					//throw error;
+					throw error;
 				}
+			},
+
+			/**
+			 * Read a single item from the backend and return the response.
+			 * If the request fails or the item does not exist, the error is shown, the
+			 * view is released and undefined is returned.
+			 */
+			fetchItem: async function (url, property) {
+
+				try {
+
+					const responseData = await this.fetchData(url);
+
+					const value = responseData?.[property];
+
+					const item = Array.isArray(value) ? value[0] : value;
+
+					// For an unknown id the backend may return an empty list or an initial item
+					if (!item || item.id === "" || item.className === "") {
+						const resourceBundle = this.getView().getModel("i18n").getResourceBundle();
+						throw new Error(resourceBundle.getText("resourceNotFound"));
+					}
+
+					return responseData;
+
+				} catch (error) {
+
+					this.getView().setBusy(false);
+
+					this.showRequestError(error);
+
+				}
+
+			},
+
+			showRequestError: function (error) {
+
+				const resourceBundle = this.getView().getModel("i18n").getResourceBundle();
+
+				MessageBox.error(error.message);
+
+				Messaging.addMessages(new Message({
+					message: error.message,
+					description: resourceBundle.getText("communicationError"),
+					type: MessageType.Error
+				}));
+
 			},
 
 			isAPIEnabled: function (apiName) {

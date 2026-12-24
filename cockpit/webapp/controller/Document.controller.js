@@ -296,7 +296,14 @@ sap.ui.define([
 
             const endpoint = this.getEndpoint('rag_doc');
           
-            const responseData = await this.fetchData(endpoint + "&id=" + this._id);
+            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "document");
+
+            // Without the current data the item must not be changed
+            view.byId("_IDDocumentButtonEdit").setEnabled(!!responseData);
+
+            if (!responseData) {
+                return;
+            }
 
             let model = view.getModel("rag");
 

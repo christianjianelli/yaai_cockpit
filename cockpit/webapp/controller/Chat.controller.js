@@ -219,11 +219,11 @@ sap.ui.define([
 
                 view.setBusy(true);
 
-                const responseData = await this.fetchData(endpoint + "&id=" + planRagId);
+                const responseData = await this.fetchItem(endpoint + "&id=" + planRagId, "document");
 
                 view.setBusy(false);
 
-                if (!responseData.document.content) {
+                if (!responseData?.document.content) {
                     return;
                 }
 
@@ -413,15 +413,9 @@ sap.ui.define([
          
             const endpoint = this.getEndpoint('chat');
           
-            const responseData = await this.fetchData(endpoint + "&id=" + this._id);
+            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "chat");
 
             if (!responseData) {
-                view.setBusy(false);
-                return;
-            }
-
-            if (!responseData.chat) {
-                view.setBusy(false);
                 return;
             }
 

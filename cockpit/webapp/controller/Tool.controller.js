@@ -197,7 +197,14 @@ sap.ui.define([
          
             const endpoint = this.getEndpoint('llm_tool');
           
-            const responseData = await this.fetchData(endpoint + "&class_name=" + this._className + "&method_name=" + this._methodName);
+            const responseData = await this.fetchItem(endpoint + "&class_name=" + this._className + "&method_name=" + this._methodName, "tool");
+
+            // Without the current data the item must not be changed
+            view.byId("_IDToolButtonEdit").setEnabled(!!responseData);
+
+            if (!responseData) {
+                return;
+            }
 
             let model = view.getModel("tools");
 
