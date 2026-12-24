@@ -14,6 +14,8 @@ sap.ui.define([
 
         _documentHasChanges: false,
 
+        _savedContent: "",
+
         _edit: false,
 
         onInit() {
@@ -85,9 +87,26 @@ sap.ui.define([
 
         },
 
-        onCodeEditorChange: function(event) {
+        onCodeEditorLiveChange: function(event) {
 
-            this._documentHasChanges = true;
+            if (!this._edit) {
+                return;
+            }
+
+            const value = event.getParameter("value");
+
+            // The event is also fired when the editor is rendered again, and the editor may
+            // unify the line breaks. So compare the text to find out if the user changed it
+            const unifyLineBreaks = text => (text || "").replace(/\r\n?/g, "\n");
+
+            this._documentHasChanges = unifyLineBreaks(value) !== unifyLineBreaks(this._savedContent);
+
+            // Keep the text in the model, so unsaved changes can be detected
+            const context = this.getView().getBindingContext("rag");
+
+            if (context) {
+                context.getModel().setProperty("content", this._documentHasChanges ? value : this._savedContent, context);
+            }
 
         },
 
@@ -163,6 +182,10 @@ sap.ui.define([
 
                     MessageToast.show(resourceBundle.getText("documentUpdatedSuccessfully"));
 
+                    this._documentHasChanges = false;
+
+                    this._savedContent = view.getBindingContext("rag").getProperty("content");
+
                     const model = view.getModel("rag");
 
                     if (model) {
@@ -202,22 +225,7 @@ sap.ui.define([
 
         onNavBack: function(event) { 
 
-            const view = this.getView();
-
-            this._edit = false;
-
-            const descriptionInput = view.byId("_IDDocumentDescriptionInput");
-
-            descriptionInput.setEditable(this._edit);
-
-            const keywordsInput = view.byId("_IDDocumentKeywordsInput");
-
-            keywordsInput.setEditable(this._edit);
-
-            const codeEditor = view.byId("_IDDocumentCodeEditor");
-
-            codeEditor.setEditable(this._edit);
-
+            // The edit mode is reset when a document is opened. The user may still choose to stay on the page
             this.onNavBackMaster('RouteDocuments');
 
         },
@@ -341,6 +349,8 @@ sap.ui.define([
                 path: `/documents/${index}`,
                 model: "rag"
             });
+
+            this._savedContent = responseData.document.content;
 
             const codeEditor = view.byId("_IDDocumentCodeEditor");
 

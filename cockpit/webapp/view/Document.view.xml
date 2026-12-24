@@ -93,7 +93,7 @@
                 </Panel>
                 <Panel id="_IDDocumentContentPanel" width="auto" headerText="{i18n>ragDocumentContent}" class="sapUiResponsiveMargin" expandable="false">
                     <content>
-                        <ce:CodeEditor id="_IDDocumentCodeEditor" type="markdown" width="100%" height="500px" editable="false" change=".onCodeEditorChange" />
+                        <ce:CodeEditor id="_IDDocumentCodeEditor" type="markdown" width="100%" height="500px" editable="false" liveChange=".onCodeEditorLiveChange" />
                     </content>
                 </Panel>
             </l:VerticalLayout>
