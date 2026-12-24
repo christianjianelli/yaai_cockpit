@@ -314,7 +314,7 @@ sap.ui.define([
 
             for (const selectedTask of this.selectedTasks) {
                 
-                const endpoint = this.getEndpoint('task') + '&id=' + selectedTask.id;
+                const endpoint = this.getEndpoint('task') + '&id=' + encodeURIComponent(selectedTask.id);
 
                 try {
 

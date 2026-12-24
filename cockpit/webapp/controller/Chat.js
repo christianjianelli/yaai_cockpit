@@ -486,7 +486,7 @@ sap.ui.define([
                         await this._loadChatMessages();
 
                         // Check status
-                        statusResponseData = await this._fetchData(endpoint + "&task_id=" + taskId);
+                        statusResponseData = await this._fetchData(endpoint + "&task_id=" + encodeURIComponent(taskId));
                     
                         console.log(`Attempt ${attempts + 1}: Status is ${statusResponseData.status}`);
                         
@@ -540,7 +540,7 @@ sap.ui.define([
 
                 try {
 
-                    responseData = await this._fetchData(endpoint + "&id=" + this.chatId);
+                    responseData = await this._fetchData(endpoint + "&id=" + encodeURIComponent(this.chatId));
 
                 } catch (error) {
                     

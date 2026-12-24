@@ -938,7 +938,7 @@ sap.ui.define([
 
             try {
               
-                const responseData = await this.fetchData(endpoint + "&id=" + this._id);
+                const responseData = await this.fetchData(endpoint + "&id=" + encodeURIComponent(this._id));
 
                 agent = { id: responseData.agent.id,
                           name: responseData.agent.name,

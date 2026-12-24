@@ -521,7 +521,7 @@ sap.ui.define([
          
             const endpoint = this.getEndpoint('task_flow');
             
-            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "taskflows");
+            const responseData = await this.fetchItem(endpoint + "&id=" + encodeURIComponent(this._id), "taskflows");
 
             // Without the current data the item must not be changed
             view.byId("_IDTaskflowButtonEdit").setEnabled(!!responseData);

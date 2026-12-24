@@ -432,7 +432,7 @@ sap.ui.define([
           
             try {
             
-                const modelData = await this.fetchData(endpoint  + "&filename=" + filename + "&description=" + description + "&keywords=" + keywords);
+                const modelData = await this.fetchData(endpoint  + "&filename=" + encodeURIComponent(filename) + "&description=" + encodeURIComponent(description) + "&keywords=" + encodeURIComponent(keywords));
 
                 model.setModelData(modelData);
 
@@ -544,7 +544,7 @@ sap.ui.define([
 
             for (const id of selectedIds) {
                 
-                const endpoint = this.getEndpoint('rag_doc') + '&id=' + id;
+                const endpoint = this.getEndpoint('rag_doc') + '&id=' + encodeURIComponent(id);
 
                 try {
 

@@ -194,7 +194,7 @@ sap.ui.define([
          
             const endpoint = this.getEndpoint('task');
             
-            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "tasks");
+            const responseData = await this.fetchItem(endpoint + "&id=" + encodeURIComponent(this._id), "tasks");
 
             // Without the current data the item must not be changed
             view.byId("_IDTaskButtonEdit").setEnabled(!!responseData);

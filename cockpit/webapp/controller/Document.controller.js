@@ -162,7 +162,7 @@ sap.ui.define([
             try {
 
                 // 1. Await the fetch call. This pauses execution until the response is received.
-                const response = await fetch(endpoint + "&id=" + this._id, {
+                const response = await fetch(endpoint + "&id=" + encodeURIComponent(this._id), {
                     method: 'PUT',
                     body: formData
                 });
@@ -286,7 +286,7 @@ sap.ui.define([
 
             const endpoint = this.getEndpoint('rag_doc');
           
-            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "document");
+            const responseData = await this.fetchItem(endpoint + "&id=" + encodeURIComponent(this._id), "document");
 
             // Without the current data the item must not be changed
             view.byId("_IDDocumentButtonEdit").setEnabled(!!responseData);

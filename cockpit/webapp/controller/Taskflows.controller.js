@@ -305,7 +305,7 @@ sap.ui.define([
 
             for (const selectedTaskflow of selectedTaskflows) {
                 
-                const endpoint = this.getEndpoint('task_flow') + '&id=' + selectedTaskflow.id;
+                const endpoint = this.getEndpoint('task_flow') + '&id=' + encodeURIComponent(selectedTaskflow.id);
 
                 try {
 

@@ -787,7 +787,7 @@ sap.ui.define(
 
         try {
         
-          const modelData = await this.fetchData(endpoint + "&id=" + Chat.chatId);
+          const modelData = await this.fetchData(endpoint + "&id=" + encodeURIComponent(Chat.chatId));
 
           model.setData(modelData);
 

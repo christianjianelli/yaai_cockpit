@@ -278,7 +278,7 @@ sap.ui.define([
 
             try {
           
-                const modelData = await this.fetchData(endpoint + "&agent_name=" + agentName + "&agent_description=" + description);
+                const modelData = await this.fetchData(endpoint + "&agent_name=" + encodeURIComponent(agentName) + "&agent_description=" + encodeURIComponent(description));
 
                 model.setModelData(modelData);
 
@@ -314,7 +314,7 @@ sap.ui.define([
 
             for (const selectedAgent of selectedAgents) {
                 
-                const endpoint = this.getEndpoint('agent') + '&id=' + selectedAgent.id;
+                const endpoint = this.getEndpoint('agent') + '&id=' + encodeURIComponent(selectedAgent.id);
 
                 try {
 

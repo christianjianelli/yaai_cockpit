@@ -500,7 +500,7 @@ sap.ui.define([
           
             try {
                 
-                const modelData = await this.fetchData(endpoint + "&class_name=" + className + "&method_name=" + methodName + "&description=" + description);
+                const modelData = await this.fetchData(endpoint + "&class_name=" + encodeURIComponent(className) + "&method_name=" + encodeURIComponent(methodName) + "&description=" + encodeURIComponent(description));
 
                 model.setModelData(modelData);
 
@@ -536,7 +536,7 @@ sap.ui.define([
 
             for (const selectedTool of selectedTools) {
                 
-                const endpoint = this.getEndpoint('llm_tool') + '&class_name=' + selectedTool.className + '&method_name=' + selectedTool.methodName;
+                const endpoint = this.getEndpoint('llm_tool') + '&class_name=' + encodeURIComponent(selectedTool.className) + '&method_name=' + encodeURIComponent(selectedTool.methodName);
 
                 try {
 
@@ -650,7 +650,7 @@ sap.ui.define([
 
             try {
               
-                const responseData = await this.fetchData(endpoint + "&id=" + id);
+                const responseData = await this.fetchData(endpoint + "&id=" + encodeURIComponent(id));
 
                 agent = { id: responseData.agent.id,
                           name: responseData.agent.name,

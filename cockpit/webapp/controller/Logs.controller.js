@@ -121,7 +121,7 @@ sap.ui.define([
             
             const endpoint = this.getEndpoint('log');
           
-            const url = endpoint + "&datefrom=" + this._dateFrom + "&dateto=" + this._dateTo + "&timefrom=" + this._timeFrom + "&timeto=" + this._timeTo + "&username=" + username;
+            const url = endpoint + "&datefrom=" + encodeURIComponent(this._dateFrom) + "&dateto=" + encodeURIComponent(this._dateTo) + "&timefrom=" + encodeURIComponent(this._timeFrom) + "&timeto=" + encodeURIComponent(this._timeTo) + "&username=" + encodeURIComponent(username);
 
             try {
 

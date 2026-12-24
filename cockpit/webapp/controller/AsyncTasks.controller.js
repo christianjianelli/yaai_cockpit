@@ -185,7 +185,7 @@ sap.ui.define([
 
             try {
           
-                const responseData = await this.fetchData(endpoint + "&datefrom=" + this._dateFrom + "&dateto=" + this._dateTo + "&username=" + username);
+                const responseData = await this.fetchData(endpoint + "&datefrom=" + encodeURIComponent(this._dateFrom) + "&dateto=" + encodeURIComponent(this._dateTo) + "&username=" + encodeURIComponent(username));
                 
                 model.setData(responseData);
 

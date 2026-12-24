@@ -67,7 +67,7 @@ sap.ui.define([
          
             const endpoint = this.getEndpoint('async_task');
           
-            const responseData = await this.fetchItem(endpoint + "&id=" + this._id, "task");
+            const responseData = await this.fetchItem(endpoint + "&id=" + encodeURIComponent(this._id), "task");
 
             if (!responseData) {
                 return;
