@@ -253,7 +253,7 @@
                                                 <ToolbarSpacer id="_IDChatApprovalsOverflowToolbarToolbarSpacer"/>
                                                 <Button id="_IDChatApprovalsButtonApprove" text="{i18n>oneTimeApproval}" icon="sap-icon://accept" press=".onApproveApprovalRequest"/>
                                                 <Button id="_IDChatApprovalsButtonApproveAll" text="{i18n>chatWideApproval}" icon="sap-icon://multiselect-all" press=".onApproveApprovalRequest"/>
-                                                <Button id="_IDChatApprovalsButtonDelete" text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteApprovalRequest"/>
+                                                <Button id="_IDChatApprovalsButtonDelete" text="{i18n>delete}" icon="sap-icon://delete" press=".onDeleteApprovalRequest" visible="false"/>
                                             </OverflowToolbar>
                                         </headerToolbar>
                                         <dependents>

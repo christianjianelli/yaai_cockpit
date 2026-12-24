@@ -50,7 +50,8 @@ sap.ui.define([
 
             this._loadUserInfo();
 
-            this._checkBackendVersion();
+            // The App view waits for the result to show the warning button
+            this._versionCheck = this._checkBackendVersion();
 
             //sap.ui.getCore().applyTheme("sap_horizon_dark");
 
@@ -365,6 +366,26 @@ sap.ui.define([
 
         }, 
 
+        // Compares number by number, so that 1.2.10 is newer than 1.2.9
+        _compareVersions: function (versionA, versionB) {
+
+            const a = versionA.split(".").map(Number);
+            const b = versionB.split(".").map(Number);
+
+            for (let i = 0; i < Math.max(a.length, b.length); i++) {
+
+                const difference = (a[i] || 0) - (b[i] || 0);
+
+                if (difference !== 0) {
+                    return difference;
+                }
+
+            }
+
+            return 0;
+
+        },
+
         _checkBackendVersion: async function () {
 
             this._versionCheckWarning = "";
@@ -402,7 +423,7 @@ sap.ui.define([
                     return;
                 }
 
-                if (backendVersion < versionsCompatibility[frontendVersion][0]) {
+                if (this._compareVersions(backendVersion, versionsCompatibility[frontendVersion][0]) < 0) {
 
                     this._versionCheckWarning = resourceBundle.getText("backendVersionWarning");
 
@@ -414,7 +435,7 @@ sap.ui.define([
 
                 }
 
-                if (backendVersion > versionsCompatibility[frontendVersion][versionsCompatibility[frontendVersion].length - 1]) {
+                if (this._compareVersions(backendVersion, versionsCompatibility[frontendVersion][versionsCompatibility[frontendVersion].length - 1]) > 0) {
 
                     this._versionCheckWarning = resourceBundle.getText("frontendVersionWarning");
 

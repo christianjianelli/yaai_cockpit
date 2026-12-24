@@ -61,17 +61,16 @@ sap.ui.define(
 
         const ownerComponent = this.getOwnerComponent();
 
-        if (ownerComponent._versionCheckWarning !== "") {
-        
-          const view = this.getView();
+        // The version may arrive only after the page is displayed
+        ownerComponent._versionCheck.then(() => {
 
-          const button = view.byId("_IDAppOverflowToolbarButtonVersionCheck");
+          const button = this.byId("_IDAppOverflowToolbarButtonVersionCheck");
 
-          if (button) {
+          if (button && ownerComponent._versionCheckWarning !== "") {
             button.setVisible(true);
           }
 
-        }
+        });
                 
       },
 
@@ -465,6 +464,8 @@ sap.ui.define(
               if (sAction === MessageBox.Action.IGNORE) {
                 
                 localStorage.setItem('IgnoreVersionCheck', 'yes');
+
+                ownerComponent._versionCheckWarning = "";
 
                 const button = view.byId("_IDAppOverflowToolbarButtonVersionCheck");
 
