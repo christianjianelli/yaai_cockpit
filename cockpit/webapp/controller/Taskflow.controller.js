@@ -225,19 +225,30 @@ sap.ui.define([
 
 		},
 
+        onSearchTask: function (event) {
+
+            this.filterSelectDialog(event, ["name", "description"]);
+
+        },
+
         onTaskValueHelpDialogClose: function (event) {
 
-            const selectedItem = event.getParameter("selectedItem");
+            // Read the selection before clearing the filter
+            const context = event.getParameter("selectedItem")?.getBindingContext("tasks");
 
-            console.log(this._valueHelpSourceId); 
+            const binding = event.getSource().getBinding("items");
 
-			if (!selectedItem) {
+            if (binding) {
+                binding.filter([]);
+            }
+
+			if (!context) {
 				return;
 			}
 
-            const taskId = selectedItem.getBindingContext("tasks").getProperty("id");
+            const taskId = context.getProperty("id");
                 
-            const taskName = selectedItem.getBindingContext("tasks").getProperty("name");
+            const taskName = context.getProperty("name");
 
             const view = this.getView();
 

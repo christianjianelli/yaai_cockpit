@@ -167,6 +167,9 @@ sap.ui.define([
 
             const agentId = selectedItem.getBindingContext("agents").getProperty("id");
 
+            // Show all agents the next time the dialog opens
+            this._resetAgentSearch(event);
+
             await this._loadAgentData(agentId);
 
             MessageBox.confirm(resourceBundle.getText("confirmToolAssign"), {
@@ -244,8 +247,25 @@ sap.ui.define([
 
         onCloseSelectAgentDialog: function(event) {       
                         
-            this.SelectAgentDialog.close();
+            // The dialog closes by itself
+            this._resetAgentSearch(event);
         
+        },
+
+        onSearchAgent: function (event) {
+
+            this.filterSelectDialog(event, ["name", "description"]);
+
+        },
+
+        _resetAgentSearch: function(event) {
+
+            const binding = event.getSource().getBinding("items");
+
+            if (binding) {
+                binding.filter([]);
+            }
+
         },
 
         onOpenDialog: async function () {

@@ -230,15 +230,16 @@ sap.ui.define([
 
         onDocumentValueHelpDialogClose: function (event) {
             
+            // Read the selection before clearing the filter
+            const context = event.getParameter("selectedItem")?.getBindingContext("rag");
+
             const binding = event.getSource().getBinding("items");
 
             if (binding) {
                 binding.filter([]);
             }
 
-            const selectedItem = event.getParameter("selectedItem");
-
-            if (!selectedItem) {
+            if (!context) {
 				return;
 			}
 
@@ -248,7 +249,7 @@ sap.ui.define([
 
                 if (input) {
 
-                    const filename = selectedItem.getBindingContext("rag").getProperty("filename");
+                    const filename = context.getProperty("filename");
 
                     input.setValue(filename);
 
@@ -267,9 +268,9 @@ sap.ui.define([
 
                 const index = modelData.agents.findIndex( agent => agent.id === this._id );
 
-                const ragId = selectedItem.getBindingContext("rag").getProperty("id");
-                const filename = selectedItem.getBindingContext("rag").getProperty("filename");
-                const description = selectedItem.getBindingContext("rag").getProperty("description");
+                const ragId = context.getProperty("id");
+                const filename = context.getProperty("filename");
+                const description = context.getProperty("description");
 
                 modelData.agents[index].docs.push({
                     ragId: ragId,
@@ -313,22 +314,22 @@ sap.ui.define([
 
         onToolValueHelpDialogClose: function (event) {
           
-            const selectedItem = event.getParameter("selectedItem");
-
-			if (!selectedItem) {
-				return;
-			}
-
-            const className = selectedItem.getBindingContext("tools").getProperty("className");
-            const methodName = selectedItem.getBindingContext("tools").getProperty("methodName");
-            const proxyClass = selectedItem.getBindingContext("tools").getProperty("proxyClass");
-            const description = selectedItem.getBindingContext("tools").getProperty("description");
+            const context = event.getParameter("selectedItem")?.getBindingContext("tools");
 
             const binding = event.getSource().getBinding("items");
 
             if (binding) {
                 binding.filter([]);
             }
+
+			if (!context) {
+				return;
+			}
+
+            const className = context.getProperty("className");
+            const methodName = context.getProperty("methodName");
+            const proxyClass = context.getProperty("proxyClass");
+            const description = context.getProperty("description");
 
             const view = this.getView();
 
@@ -444,19 +445,20 @@ sap.ui.define([
 
         onTaskflowValueHelpDialogClose: function(event) {
 
+            // Read the selection before clearing the filter
+            const context = event.getParameter("selectedItem")?.getBindingContext("taskflows");
+
             const binding = event.getSource().getBinding("items");
 
             if (binding) {
                 binding.filter([]);
             }
-            
-            const selectedItem = event.getParameter("selectedItem");
 
-            if (!selectedItem) {
+            if (!context) {
                 return;
             }
             
-            const taskFlowId = selectedItem.getBindingContext("taskflows").getProperty("id");
+            const taskFlowId = context.getProperty("id");
             
             const input = this.byId("_IDAgentTaskFlowIdInput");
 
@@ -745,6 +747,12 @@ sap.ui.define([
             maxToolCallsSlider.setValue(5);
             
             this.AddModelDialog.close();
+
+        },
+
+        onSearchTaskflow: function (event) {
+
+            this.filterSelectDialog(event, ["id", "name", "description"]);
 
         },
 

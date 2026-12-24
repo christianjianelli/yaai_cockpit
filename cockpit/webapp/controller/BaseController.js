@@ -8,9 +8,11 @@ sap.ui.define(
 		"sap/ui/core/routing/History",
 		"sap/m/MessageBox",
 		"sap/m/MessagePopover",
-		'sap/m/MessageItem'
+		'sap/m/MessageItem',
+		"sap/ui/model/Filter",
+		"sap/ui/model/FilterOperator"
 	],
-	function (UIComponent, Controller, Messaging, Message, MessageType, History, MessageBox, MessagePopover, MessageItem) {
+	function (UIComponent, Controller, Messaging, Message, MessageType, History, MessageBox, MessagePopover, MessageItem, Filter, FilterOperator) {
 		"use strict";
 
 		return Controller.extend("aaic.cockpit.controller.BaseController", {
@@ -155,6 +157,21 @@ sap.ui.define(
 					this.showRequestError(error);
 
 				}
+
+			},
+
+			// Shows only the entries of a SelectDialog that contain the search text in one of the properties
+			filterSelectDialog: function (event, paths) {
+
+				const value = event.getParameter("value");
+
+				const filters = paths.map(path => new Filter({
+					path: path,
+					operator: FilterOperator.Contains,
+					value1: value
+				}));
+
+				event.getParameter("itemsBinding").filter(value ? [new Filter({ filters: filters, and: false })] : []);
 
 			},
 

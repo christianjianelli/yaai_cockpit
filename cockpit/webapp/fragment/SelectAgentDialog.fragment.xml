@@ -6,7 +6,7 @@
 	<SelectDialog id="_IDSelectAgentDialog"
 		title="{i18n>selectAgent}"
 		search=".onSearchAgent"
-		searchPlaceholder="{searchAgent}"
+		searchPlaceholder="{i18n>searchAgent}"
 		confirm=".onAssignToAgent"
 		cancel=".onCloseSelectAgentDialog"
 		showClearButton="true"
