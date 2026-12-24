@@ -351,6 +351,8 @@ sap.ui.define(
 
         Chat.clear();
 
+        this._applyChatDefaults();
+
         const view = this.getView();
 
         const button = view.byId("_IDAppButtonSend");
@@ -421,6 +423,8 @@ sap.ui.define(
 
       onDisplayUserSettings: async function (event) {
 
+        const settingsButton = event.getSource();
+
         await this._loadApis();
         
         // Create popover lazily
@@ -429,7 +433,12 @@ sap.ui.define(
           controller: this
         });
 
-			  this.UserSettingsDialog.openBy(event.getSource());
+        // The fields change the model directly: keep the saved values to restore them if the user does not save
+        if (!this.UserSettingsDialog.isOpen()) {
+          this._savedUserSettings = { ...this.getView().getModel("settings").getData() };
+        }
+
+			  this.UserSettingsDialog.openBy(settingsButton);
 
       },
 
@@ -442,8 +451,35 @@ sap.ui.define(
         // Convert to string before storing
         localStorage.setItem('userSettings', JSON.stringify(model.getData()));
 
+        const previousSettings = this._savedUserSettings;
+
+        this._savedUserSettings = { ...model.getData() };
+
+        this._defaultsChanged = this._defaultsChanged ||
+          previousSettings.DefaultAPI !== this._savedUserSettings.DefaultAPI ||
+          previousSettings.DefaultAgentId !== this._savedUserSettings.DefaultAgentId;
+
+        // A chat that is already running keeps its API and agent, the new defaults apply to the next chat
+        if (!Chat.chatId && !view.byId("_IDAppButtonStop").getVisible()) {
+          this._applyChatDefaults();
+        }
+
         this.UserSettingsDialog.close();
 			},
+
+      // Called however the settings are closed: Save, Cancel, Escape or a click outside
+      onAfterCloseUserSettings: function() {
+
+        const view = this.getView();
+
+        view.getModel("settings").setData({ ...this._savedUserSettings });
+
+        // Show the new maximum length, if the chat was already displayed
+        if (this._remainingTextTemplate) {
+          view.byId("_IDAppTextAreaUserPrompt").fireLiveChange();
+        }
+
+      },
 
       onCloseUserSettings: function(event) {
         this.UserSettingsDialog.close();
@@ -496,6 +532,25 @@ sap.ui.define(
       },
 
       //################ Private APIs ###################
+
+      // Uses the default API and agent in the chat, if they were changed in the user settings
+      _applyChatDefaults: function () {
+
+        if (!this._defaultsChanged) {
+          return;
+        }
+
+        this._defaultsChanged = false;
+
+        const view = this.getView();
+
+        Chat.api = this._savedUserSettings.DefaultAPI;
+        Chat.agentId = this._savedUserSettings.DefaultAgentId;
+
+        view.byId("_IDAppSelectApi").setSelectedKey(Chat.api);
+        view.byId("_IDAppTextAgentId").setValue(Chat.agentId);
+
+      },
 
       _loadNavigation: async function () {
 

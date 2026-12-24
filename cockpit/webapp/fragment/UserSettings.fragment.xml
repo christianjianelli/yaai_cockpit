@@ -8,6 +8,7 @@
 		title="{i18n>userSettings}"
 		class="sapUiContentPadding"
 		placement="Bottom"
+		afterClose=".onAfterCloseUserSettings"
 		horizontalScrolling="false">
 		<content>
 			<l:VerticalLayout id="_IDUserSettingsVerticalLayout">
@@ -20,7 +21,6 @@
 					id="_IDUserSettingsDefaultApi"
 					forceSelection="false"
 					width="100%"
-					change=".onDefaultApiChange"
 					selectedKey="{settings>/DefaultAPI}"
 					items="{
 						path: 'apis>/apis',
