@@ -81,21 +81,11 @@ sap.ui.define([
 
                     // Tool call
                     if (type === "function_call") {
-                        mermaid += `Assistant ->> Tool: Tool call: ${name}\n`;
+                        mermaid += `Assistant ->> Tool: Tool call: ${this._toLabel(name)}\n`;
                     }
                     // Tool response
                     else if (type === "function_call_output") {
-                        let out = output;
-                        if (typeof out === "string" && out.length > 60) {
-                            out = out.slice(0, 57) + "...";
-                            out = this._escapeForMermaid(out);
-                        }
-                        // Replace # with #35;
-                        if (typeof out === "string") {
-                            //out = out.replace(/#/g, "#35;");
-                            out = this._escapeForMermaid(out);
-                        }
-                        mermaid += `Tool ->> Assistant: Tool response: ${out}\n`;
+                        mermaid += `Tool ->> Assistant: Tool response: ${this._toLabel(output)}\n`;
                     }
                     // Normal message
                     else if (role) {
@@ -104,15 +94,7 @@ sap.ui.define([
                         if (from === "Developer" || from === "System") to = "Assistant";
                         else if (from === "User") to = "Assistant";
                         else if (from === "Assistant") to = "User";
-                        let msgContent = content.replace(/\r?\n/g, " ");
-                        if (msgContent.length > 60) {
-                            msgContent = msgContent.slice(0, 57) + "...";
-                            msgContent = this._escapeForMermaid(msgContent);
-                        }
-                        // Replace # with #35;
-                        //msgContent = msgContent.replace(/#/g, "#35;");
-                        msgContent = this._escapeForMermaid(msgContent);
-                        mermaid += `${from} ->> ${to}: ${msgContent}\n`;
+                        mermaid += `${from} ->> ${to}: ${this._toLabel(this._getText(content))}\n`;
                     }
                 }
                 return mermaid;
@@ -138,7 +120,6 @@ sap.ui.define([
 
                 for (const msgObj of messages) {
                     let msg;
-                    let content;
                     try {
                         msg = JSON.parse(msgObj.msg);
                     } catch {
@@ -146,14 +127,13 @@ sap.ui.define([
                     }
                     
                     let { role } = msg;
-                    const mappedRole = roleMap[role] || role;
-                    participantsSet.add(mappedRole);
 
-                    try {
-                        content = JSON.parse(msg.content);
-                    } catch {
-                        //No problem ...
+                    if (role) {
+                        const mappedRole = roleMap[role] || role;
+                        participantsSet.add(mappedRole);
                     }
+
+                    const content = this._parseList(msg.content);
 
                     if (Array.isArray(content)) {
 
@@ -183,38 +163,23 @@ sap.ui.define([
                     } catch {
                         continue;
                     }
-                    let { role, content } = msg;
+                    const role = msg.role;
 
-                    try {
-                        content = JSON.parse(msg.content);
-                    } catch {
-                        //No problem ...
-                    }
+                    let content = this._parseList(msg.content);
 
                     //The default content type is text 
                     if (!Array.isArray(content)) {
-                        const type = content.type || "text";
-                        content = [{ type, text: content }];
+                        content = [{ type: "text", text: content }];
                     }
 
                     content.forEach(element => {
                         // Tool call
                         if (element.type === "tool_use") {
-                            mermaid += `Assistant ->> Tool: Tool call: ${element.text.name}\n`;
+                            mermaid += `Assistant ->> Tool: Tool call: ${this._toLabel(element.name)}\n`;
                         }
                         // Tool response
                         else if (element.type === "tool_result") {
-                            let out = element.content;
-                            if (typeof out === "string" && out.length > 60) {
-                                out = out.slice(0, 57) + "...";
-                                out = this._escapeForMermaid(out);
-                            }
-                            // Replace # with #35;
-                            if (typeof out === "string") {
-                                //out = out.replace(/#/g, "#35;");
-                                out = this._escapeForMermaid(out);
-                            }
-                            mermaid += `Tool ->> Assistant: Tool response: ${out}\n`;
+                            mermaid += `Tool ->> Assistant: Tool response: ${this._toLabel(element.content)}\n`;
                         }
                         // Normal message
                         else if (role) {
@@ -224,15 +189,7 @@ sap.ui.define([
                             else if (from === "System") to = "Assistant";
                             else if (from === "Assistant" && element.type === "tool_use") to = "Tool";
                             else if (from === "Assistant") to = "User";
-                            let msgContent = element.text;
-                            msgContent = this._escapeForMermaid(msgContent);
-                            //let msgContent = element.text.replace(/\r?\n/g, " ");
-                            if (msgContent.length > 60) {
-                                msgContent = msgContent.slice(0, 57) + "...";
-                            }
-                            // Replace # with #35;
-                            //msgContent = msgContent.replace(/#/g, "#35;");
-                            mermaid += `${from} ->> ${to}: ${msgContent}\n`;
+                            mermaid += `${from} ->> ${to}: ${this._toLabel(this._getText([element]))}\n`;
                         }
 
                     });
@@ -267,8 +224,11 @@ sap.ui.define([
                     }
                     
                     let { role, parts } = msg;
-                    const mappedRole = roleMap[role] || role;
-                    participantsSet.add(mappedRole);
+
+                    if (role) {
+                        const mappedRole = roleMap[role] || role;
+                        participantsSet.add(mappedRole);
+                    }
 
                     try {
                         parts = JSON.parse(parts);
@@ -317,21 +277,11 @@ sap.ui.define([
                         parts.forEach(element => {
                             // Tool call
                             if (element.function_call) {
-                                mermaid += `Model ->> Tool: Tool call: ${element.function_call.name}\n`;
+                                mermaid += `Model ->> Tool: Tool call: ${this._toLabel(element.function_call.name)}\n`;
                             }
                             // Tool response
                             else if (element.function_response) {
-                                let out = element.function_response.response.text;
-                                if (typeof out === "string" && out.length > 60) {
-                                    out = out.slice(0, 57) + "...";
-                                    out = this._escapeForMermaid(out);
-                                }
-                                // Replace # with #35;
-                                if (typeof out === "string") {
-                                    //out = out.replace(/#/g, "#35;");
-                                    out = this._escapeForMermaid(out);
-                                }
-                                mermaid += `Tool ->> Model: Tool response: ${out}\n`;
+                                mermaid += `Tool ->> Model: Tool response: ${this._toLabel(element.function_response.response?.text ?? element.function_response.response)}\n`;
                             }
                             // Normal message
                             else if (role) {
@@ -340,15 +290,7 @@ sap.ui.define([
                                 if (from === "User") to = "Model";
                                 else if (from === "System") to = "Model";
                                 else if (from === "Model") to = "User";
-                                let msgContent = element.text;
-                                msgContent = this._escapeForMermaid(msgContent);
-                                //let msgContent = element.text.replace(/\r?\n/g, " ");
-                                if (msgContent.length > 60) {
-                                    msgContent = msgContent.slice(0, 57) + "...";
-                                }
-                                // Replace # with #35;
-                                //msgContent = msgContent.replace(/#/g, "#35;");
-                                mermaid += `${from} ->> ${to}: ${msgContent}\n`;
+                                mermaid += `${from} ->> ${to}: ${this._toLabel(this._getText([element]))}\n`;
                             }
 
                         });
@@ -408,24 +350,14 @@ sap.ui.define([
                     let { role, content, tool_calls, tool_name} = msg;
 
                     // Tool call
-                    if (tool_calls.length > 0) {
+                    if (Array.isArray(tool_calls) && tool_calls.length > 0) {
                         tool_calls.forEach(tool_call => {
-                            mermaid += `Assistant ->> Tool: Tool call: ${tool_call.function.name}\n`;
+                            mermaid += `Assistant ->> Tool: Tool call: ${this._toLabel(tool_call.function?.name)}\n`;
                         });
                     }
                     // Tool response
-                    else if (tool_name !== "") {
-                        let out = content;
-                        if (typeof out === "string" && out.length > 60) {
-                            out = out.slice(0, 57) + "...";
-                            out = this._escapeForMermaid(out);
-                        }
-                        // Replace # with #35;
-                        if (typeof out === "string") {
-                            //out = out.replace(/#/g, "#35;");
-                            out = this._escapeForMermaid(out);
-                        }
-                        mermaid += `Tool ->> Assistant: Tool response: ${out}\n`;
+                    else if (tool_name) {
+                        mermaid += `Tool ->> Assistant: Tool response: ${this._toLabel(content)}\n`;
                     }
                     // Normal message
                     else if (role) {
@@ -434,21 +366,69 @@ sap.ui.define([
                         if (from === "System") to = "Assistant";
                         else if (from === "User") to = "Assistant";
                         else if (from === "Assistant") to = "User";
-                        let msgContent = content.replace(/\r?\n/g, " ");
-                        if (msgContent.length > 60) {
-                            msgContent = msgContent.slice(0, 57) + "...";
-                            msgContent = this._escapeForMermaid(msgContent);
-                        }
-                        // Replace # with #35;
-                        //msgContent = msgContent.replace(/#/g, "#35;");
-                        msgContent = this._escapeForMermaid(msgContent);
-                        mermaid += `${from} ->> ${to}: ${msgContent}\n`;
+                        mermaid += `${from} ->> ${to}: ${this._toLabel(this._getText(content))}\n`;
                     }
                 }
                 return mermaid;
             },
             
             //################ Private APIs ###################
+
+            /**
+             * Return the list if the content is a list of blocks, also if it was stored
+             * as a JSON string. Any other content is returned unchanged.
+             */
+            _parseList: function(content) {
+
+                if (typeof content !== "string") {
+                    return content;
+                }
+
+                try {
+                    const parsed = JSON.parse(content);
+                    const isList = Array.isArray(parsed) && parsed.length > 0 && parsed.every(element => element && element.type);
+                    return isList ? parsed : content;
+                } catch {
+                    return content;
+                }
+
+            },
+
+            /**
+             * Get the text of a message. Blocks without text, such as images, are shown by their type.
+             */
+            _getText: function(content) {
+
+                if (!Array.isArray(content)) {
+                    return content;
+                }
+
+                return content.map(element => element?.text ?? element?.type ?? "").join(" ");
+
+            },
+
+            /**
+             * Convert any value to a short, single-line text that is valid in the diagram.
+             */
+            _toLabel: function(value) {
+
+                let text = value ?? "";
+
+                if (typeof text !== "string") {
+                    text = JSON.stringify(text);
+                }
+
+                text = text.replace(/[\r\n]+/g, " ");
+
+                if (text.length > 60) {
+                    // Spread the text to not cut an emoji in half
+                    text = [...text.slice(0, 120)].slice(0, 57).join("") + "...";
+                }
+
+                return this._escapeForMermaid(text);
+
+            },
+
             _escapeForMermaid: function(text) {
                 if (text === null || text === undefined) {
                     return "";
