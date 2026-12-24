@@ -83,7 +83,7 @@ sap.ui.define([
 
                 // Render markdown for the new message
                 const p = div.querySelector('.aaic-chat-message-bubble p');
-                p.innerHTML = Markdown.toHtml(message);
+                p.innerHTML = Markdown.toHtml(this._toDisplayText(message));
 
                 // Scroll to the new message
                 if (scroll === true) {
@@ -121,7 +121,7 @@ sap.ui.define([
 
                 // Render markdown for the new message
                 const markdownDiv = div.querySelector('.markdown-content');
-                markdownDiv.innerHTML = Markdown.toHtml(message);
+                markdownDiv.innerHTML = Markdown.toHtml(this._toDisplayText(message));
 
                 // Scroll to the new message
                 if (scroll === true) {
@@ -554,12 +554,7 @@ sap.ui.define([
                             
                             msg = JSON.parse(newMessage.msg);
 
-                            try {
-                                const parsed = JSON.parse(msg.content);
-                                msg.content = parsed;
-                            } catch (error) {
-                                //No problem ...
-                            }
+                            msg.content = this._parseContent(msg.content);
 
                             if (msg.role.toLowerCase() === "user") {
                                 
@@ -610,12 +605,7 @@ sap.ui.define([
 
                             msg = JSON.parse(newMessage.msg);
 
-                            try {
-                                const parsed = JSON.parse(msg.content);
-                                msg.content = parsed;
-                            } catch (error) {
-                                //No problem ...
-                            }
+                            msg.content = this._parseContent(msg.content);
 
                             if (msg.role.toLowerCase() === "user") {
 
@@ -683,12 +673,9 @@ sap.ui.define([
 
                                 } else {
 
-                                    if(!msg.content.type) {
+                                    this.removeLlmTyping();
 
-                                        this.removeLlmTyping();
-
-                                        this.addLlmMessage(msg.content, newMessage.seqno, this._getDateTime(newMessage.msgDate, newMessage.msgTime) );
-                                    }
+                                    this.addLlmMessage(msg.content, newMessage.seqno, this._getDateTime(newMessage.msgDate, newMessage.msgTime) );
 
                                 }
                             }
@@ -763,12 +750,7 @@ sap.ui.define([
                             
                             msg = JSON.parse(newMessage.msg);
 
-                            try {
-                                const parsed = JSON.parse(msg.content);
-                                msg.content = parsed;
-                            } catch (error) {
-                                //No problem ...
-                            }
+                            msg.content = this._parseContent(msg.content);
 
                             if (msg.role.toLowerCase() === "user") {
                                 
@@ -819,12 +801,7 @@ sap.ui.define([
                             
                             msg = JSON.parse(newMessage.msg);
 
-                            try {
-                                const parsed = JSON.parse(msg.content);
-                                msg.content = parsed;
-                            } catch (error) {
-                                //No problem ...
-                            }
+                            msg.content = this._parseContent(msg.content);
 
                             if (msg.role.toLowerCase() === "user") {
                                 
@@ -875,12 +852,7 @@ sap.ui.define([
                             
                             msg = JSON.parse(newMessage.msg);
 
-                            try {
-                                const parsed = JSON.parse(msg.content);
-                                msg.content = parsed;
-                            } catch (error) {
-                                //No problem ...
-                            }
+                            msg.content = this._parseContent(msg.content);
 
                             if (msg.role.toLowerCase() === "user") {
                                 
@@ -923,6 +895,112 @@ sap.ui.define([
 
                 });
 
+            },
+
+            /**
+             * Message content is either plain text or a list of provider content parts, which
+             * may be stored as a JSON string. Return the parts as an array and any other
+             * content unchanged, so an answer that happens to be valid JSON is kept as text.
+             */
+            _parseContent: function (content) {
+
+                let parsed = content;
+
+                if (typeof content === "string") {
+                    try {
+                        parsed = JSON.parse(content);
+                    } catch (error) {
+                        return content;
+                    }
+                }
+
+                if (parsed === null || typeof parsed !== "object") {
+                    return content;
+                }
+
+                const parts = Array.isArray(parsed) ? parsed : [parsed];
+
+                if (typeof content !== "string" || parts.some(part => this._isContentPart(part))) {
+                    return parts;
+                }
+
+                return content;
+            },
+
+            _isContentPart: function (part) {
+
+                if (!part || typeof part.type !== "string") {
+                    return false;
+                }
+
+                if (["text", "input_text", "output_text"].includes(part.type)) {
+                    return typeof part.text === "string";
+                }
+
+                return /^(thinking|redacted_thinking|reasoning|refusal|image|image_url|input_image|document|document_url|file|input_file|input_audio|function_call|function_call_output|tool_call|tool_use|server_tool_use|(\w+_)?tool_result)$/.test(part.type);
+            },
+
+            /**
+             * Get the markdown to display: text parts are joined and JSON is shown as a code block.
+             */
+            _toDisplayText: function (content) {
+
+                let text = content;
+
+                if (Array.isArray(content)) {
+                    text = content
+                        .filter(part => part && typeof part.text === "string")
+                        .map(part => part.text)
+                        .join("\n\n");
+                }
+
+                if (typeof text !== "string" || !/^\s*[{[]/.test(text)) {
+                    return text;
+                }
+
+                try {
+                    JSON.parse(text);
+                } catch (error) {
+                    return text;
+                }
+
+                return "```json\n" + this._formatJson(text.trim()) + "\n```";
+            },
+
+            /**
+             * Indent single-line JSON. The values are not parsed and written again, because
+             * that would change numbers (100.00 would become 100).
+             */
+            _formatJson: function (json) {
+
+                if (json.includes("\n")) {
+                    return json;
+                }
+
+                let level = 0;
+
+                const newLine = () => "\n" + "  ".repeat(level);
+
+                return json.replace(/"(?:\\.|[^"\\])*"|[{[]\s*[}\]]|\s+|[{}[\],:]/g, token => {
+
+                    switch (token) {
+                        case "{":
+                        case "[":
+                            level++;
+                            return token + newLine();
+                        case "}":
+                        case "]":
+                            level--;
+                            return newLine() + token;
+                        case ",":
+                            return token + newLine();
+                        case ":":
+                            return ": ";
+                        default:
+                            return token.trim() ? token : "";
+                    }
+
+                });
             },
 
             _fetchData: async function (url, options = {}) {
