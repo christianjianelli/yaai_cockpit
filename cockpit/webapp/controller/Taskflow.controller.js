@@ -546,6 +546,8 @@ sap.ui.define([
                         description: responseData.taskflows[0].description,
                         tasks: responseData.taskflows[0].tasks
                     });
+
+                    index = modelData.taskflows.length - 1;
                 
                 } else {
                     
@@ -554,9 +556,10 @@ sap.ui.define([
                     modelData.taskflows[index].description = responseData.taskflows[0].description;
                     modelData.taskflows[index].tasks = responseData.taskflows[0].tasks;
                 }
-
-                model.setModelData(modelData);
             }
+
+            // Keep the original data, so unsaved changes can be detected
+            model.setModelData(modelData);
 
             view.bindElement({
                 path: `/taskflows/${index}`,
@@ -624,7 +627,7 @@ sap.ui.define([
          
             const model = view.getModel("tasks");
 
-            model.setData({tasks: []});
+            model.setModelData({tasks: []});
             
             const endpoint = this.getEndpoint('task');
 
@@ -632,7 +635,9 @@ sap.ui.define([
           
                 const responseData = await this.fetchData(endpoint);
                 
-                model.setData(responseData);
+                if (responseData) {
+                    model.setModelData(responseData);
+                }
 
                 view.setBusy(false);
 

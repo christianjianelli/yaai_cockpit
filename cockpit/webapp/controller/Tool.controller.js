@@ -232,6 +232,8 @@ sap.ui.define([
                         approval: responseData.tool.approval,
                         approvalText: responseData.tool.approvalText
                     });
+
+                    index = modelData.tools.length - 1;
                 
                 } else {
                     
@@ -242,9 +244,10 @@ sap.ui.define([
                     modelData.tools[index].approval = responseData.tool.approval;
                     modelData.tools[index].approvalText = responseData.tool.approvalText;
                 }
-
-                model.setModelData(modelData);
             }
+
+            // Keep the original data, so unsaved changes can be detected
+            model.setModelData(modelData);
 
             view.bindElement({
                 path: `/tools/${index}`,

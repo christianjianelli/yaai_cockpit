@@ -321,6 +321,8 @@ sap.ui.define([
                         keywords: responseData.document.keywords,
                         content: responseData.document.content
                     });
+
+                    index = modelData.documents.length - 1;
                 
                 } else {
                     
@@ -330,9 +332,10 @@ sap.ui.define([
                     modelData.documents[index].keywords = responseData.document.keywords;
                     modelData.documents[index].content = responseData.document.content;
                 }
-
-                model.setModelData(modelData);
             }
+
+            // Keep the original data, so unsaved changes can be detected
+            model.setModelData(modelData);
 
             view.bindElement({
                 path: `/documents/${index}`,

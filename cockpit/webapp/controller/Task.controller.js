@@ -228,6 +228,8 @@ sap.ui.define([
                         name: responseData.tasks[0].name,
                         description: responseData.tasks[0].description
                     });
+
+                    index = modelData.tasks.length - 1;
                 
                 } else {
                     
@@ -236,9 +238,10 @@ sap.ui.define([
                     modelData.tasks[index].description = responseData.tasks[0].description;
 
                 }
-
-                model.setModelData(modelData);
             }
+
+            // Keep the original data, so unsaved changes can be detected
+            model.setModelData(modelData);
 
             view.bindElement({
                 path: `/tasks/${index}`,
