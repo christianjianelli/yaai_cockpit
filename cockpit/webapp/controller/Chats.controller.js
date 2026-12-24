@@ -190,19 +190,17 @@ sap.ui.define([
 
                     } else {
 
-                        const message = new Message({
-                            message: 'Chat Id ' + item.getBindingContext("chats").getProperty("id") + ' NOT blocked.',
-                            description: responseData.error,
-                            type: MessageType.Error
-                        });
-                    
-                        Messaging.addMessages(message);
+                        throw new Error('Chat Id ' + item.getBindingContext("chats").getProperty("id") + ' NOT blocked. ' + responseData.error);
 
                     }
         
                 } catch (error) {
                     // 4. Handle any errors during the fetch or parsing process
                     console.error('Block operation failed:', error);
+
+                    this.showRequestError(error, "updateError");
+
+                    break;
                 }
 
             }
@@ -285,19 +283,17 @@ sap.ui.define([
 
                     } else {
 
-                        const message = new Message({
-                            message: 'Chat Id ' + chatId + ' NOT released.',
-                            description: responseData.error,
-                            type: MessageType.Error
-                        });
-                    
-                        Messaging.addMessages(message);
+                        throw new Error('Chat Id ' + chatId + ' NOT released. ' + responseData.error);
 
                     }
         
                 } catch (error) {
                     // 4. Handle any errors during the fetch or parsing process
                     console.error('Release operation failed:', error);
+
+                    this.showRequestError(error, "updateError");
+
+                    break;
                 }
 
             }
@@ -468,13 +464,7 @@ sap.ui.define([
 
                 } else {
 
-                    const message = new Message({
-                        message: 'Chat Id ' + id + ' NOT deleted.',
-                        description: responseData.error,
-                        type: MessageType.Error
-                    });
-                
-                    Messaging.addMessages(message);
+                    throw new Error('Chat Id ' + id + ' NOT deleted. ' + responseData.error);
 
                 }
     
@@ -482,6 +472,8 @@ sap.ui.define([
                 
                 // 4. Handle any errors during the fetch or parsing process
                 console.error('Delete operation failed:', error);
+
+                this.showRequestError(error, "deleteError");
                 
             }
         

@@ -158,7 +158,7 @@ sap.ui.define(
 
 			},
 
-			showRequestError: function (error) {
+			showRequestError: function (error, descriptionKey = "communicationError") {
 
 				const resourceBundle = this.getView().getModel("i18n").getResourceBundle();
 
@@ -166,7 +166,7 @@ sap.ui.define(
 
 				Messaging.addMessages(new Message({
 					message: error.message,
-					description: resourceBundle.getText("communicationError"),
+					description: resourceBundle.getText(descriptionKey),
 					type: MessageType.Error
 				}));
 

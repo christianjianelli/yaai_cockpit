@@ -145,7 +145,9 @@ sap.ui.define([
                         press: async function () {         
                             this._confirmDialog.setBusy(true);              
                             for (const asyncTaskId of this._selectedAsyncTaskIds) {
-                                await this._cancel(asyncTaskId);
+                                if (await this._cancel(asyncTaskId) === false) {
+                                    break;
+                                }
                             }
                             if (table) {
                                 table.removeSelections(true);
@@ -261,13 +263,7 @@ sap.ui.define([
 
                 } else {
 
-                    const message = new Message({
-                        message: 'Async Task Id ' + asyncTaskId + ' NOT cancelled.',
-                        description: responseData.error,
-                        type: MessageType.Error
-                    });
-                
-                    Messaging.addMessages(message);
+                    throw new Error('Async Task Id ' + asyncTaskId + ' NOT cancelled. ' + responseData.error);
 
                 }
     
@@ -275,6 +271,10 @@ sap.ui.define([
                 
                 // 4. Handle any errors during the fetch or parsing process
                 console.error('Async Task cancel operation failed:', error);
+
+                this.showRequestError(error, "updateError");
+
+                return false;
                 
             }
 

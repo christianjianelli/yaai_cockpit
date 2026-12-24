@@ -424,6 +424,10 @@ sap.ui.define([
 
                     model.commit();
 
+                } else {
+
+                    this.showRequestError(new Error(responseData.error || resourceBundle.getText("updateError")), "updateError");
+
                 }
 
                 view.setBusy( false );

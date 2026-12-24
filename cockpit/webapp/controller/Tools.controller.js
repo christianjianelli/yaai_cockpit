@@ -312,6 +312,9 @@ sap.ui.define([
                 const responseData = await response.json();
 
                 // 3. Handle the successful data
+                if (!responseData.created) {
+                    throw new Error(responseData.error || resourceBundle.getText("updateError"));
+                }
 
                 // Reset fields
                 view.byId("_IDAddToolInputClassName").setValue("");
@@ -337,6 +340,9 @@ sap.ui.define([
                 });
                 
                 Messaging.addMessages(message);
+
+                // Keep the dialog open, so the user can correct the data or try again
+                return;
 
             }
 

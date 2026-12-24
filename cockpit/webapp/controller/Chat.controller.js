@@ -345,6 +345,10 @@ sap.ui.define([
                             body: formData
                         });
 
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
                         // Await the response.json() call to parse the body.
                         const responseData = await response.json();
 
@@ -354,12 +358,17 @@ sap.ui.define([
                             console.log('Approval request approved successfully:', responseData);   
 
                             this._loadData();
+
+                        } else {
+                            throw new Error(responseData.error || resourceBundle.getText("updateError"));
                         }
 
                     } catch (error) {
                 
                         // Handle any errors during the fetch or parsing process
                         console.error('Update operation failed:', error);
+
+                        this.showRequestError(error, "updateError");
                         
                     }    
                 }

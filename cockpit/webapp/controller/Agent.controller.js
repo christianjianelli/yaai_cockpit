@@ -174,7 +174,7 @@ sap.ui.define([
 
                 // 4. Handle any errors during the fetch or parsing process
                 const message = new Message({
-                    message: error,
+                    message: error.message,
                     type: MessageType.Error
                 });
                 

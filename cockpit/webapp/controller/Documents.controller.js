@@ -251,7 +251,7 @@ sap.ui.define([
                     Messaging.addMessages(message);
                 }
 
-                if (responseData.created === true) {
+                if (responseData?.created === true) {
                     
                     that.Dialog.setBusy(false);
 

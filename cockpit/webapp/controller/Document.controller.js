@@ -116,8 +116,6 @@ sap.ui.define([
             
             const resourceBundle = view.getModel("i18n").getResourceBundle();
 
-            const button = view.byId("_IDDocumentMessagePopoverButton");
-
             const formData = new FormData();
 
             Messaging.removeAllMessages();
@@ -194,23 +192,15 @@ sap.ui.define([
 
                 } else {
 
-                    const message = new Message({
-                        message: resourceBundle.getText("updateError"),
-                        description: responseData.error,
-                        type: MessageType.Error
-                    });
-                
-                    Messaging.addMessages(message);
-
-                    this._fireMessagePopoverButtonPress(button);
+                    throw new Error(responseData.error || resourceBundle.getText("updateError"));
 
                 }
 
             } catch (error) {
                 // 4. Handle any errors during the fetch or parsing process
                 console.error('Operation failed:', error);
-                // Optional: Re-throw the error or return a specific value/state
-                //throw error; 
+
+                this.showRequestError(error, "updateError");
             }
 
         },

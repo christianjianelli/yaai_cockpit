@@ -164,6 +164,9 @@ sap.ui.define([
                 
                 Messaging.addMessages(message);
 
+                // Keep the dialog open, so the user can correct the data or try again
+                return;
+
             }
 
             this._addTaskflowDialog.setBusy(false);

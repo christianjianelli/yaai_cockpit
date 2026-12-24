@@ -239,7 +239,7 @@ sap.ui.define([
 
                 // 4. Handle any errors during the fetch or parsing process
                 const message = new Message({
-                    message: error,
+                    message: error.message,
                     type: MessageType.Error
                 });
                 
@@ -328,11 +328,6 @@ sap.ui.define([
                         throw new Error(`HTTP error! status: ${response.status}`);
                     }
                    
-                    // Remove deleted agent from the local JSON Model
-                    modelData.agents = modelData.agents.filter((agent) => agent.id !== selectedAgent.id );
-
-                    model.setModelData(modelData);
-                    
                     // 2. Await the response.json() call to parse the body.
                     const responseData = await response.json();
                     
@@ -340,6 +335,11 @@ sap.ui.define([
                     if ( responseData.error === "" ) {
                         
                         const resourceBundle = view.getModel("i18n").getResourceBundle();
+
+                        // Remove deleted agent from the local JSON Model
+                        modelData.agents = modelData.agents.filter((agent) => agent.id !== selectedAgent.id );
+
+                        model.setModelData(modelData);
 
                         MessageToast.show(resourceBundle.getText("agentDeleted"));
 
