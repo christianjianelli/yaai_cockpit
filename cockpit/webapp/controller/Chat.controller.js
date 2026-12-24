@@ -4,7 +4,8 @@ sap.ui.define([
     "sap/m/MessageBox",
     "aaic/cockpit/controller/Chat",
     "aaic/cockpit/controller/SequenceDiagram",
-], (BaseController, Messaging, MessageBox, Chat, SequenceDiagram) => {
+    "aaic/cockpit/controller/Markdown"
+], (BaseController, Messaging, MessageBox, Chat, SequenceDiagram, Markdown) => {
     "use strict";
 
     return BaseController.extend("aaic.cockpit.controller.Chat", {
@@ -226,7 +227,7 @@ sap.ui.define([
                     return;
                 }
 
-                document.getElementById('aaic-agent-plan-container').innerHTML = window.marked.parse(responseData.document.content);
+                document.getElementById('aaic-agent-plan-container').innerHTML = Markdown.toHtml(responseData.document.content);
 
             }
 

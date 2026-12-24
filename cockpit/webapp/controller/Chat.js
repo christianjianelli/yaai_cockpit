@@ -1,8 +1,9 @@
 sap.ui.define([
     "sap/m/MessageToast",
-    "sap/m/MessageBox"
+    "sap/m/MessageBox",
+    "aaic/cockpit/controller/Markdown"
 ],
-    function (MessageToast, MessageBox) {
+    function (MessageToast, MessageBox, Markdown) {
         "use strict";
         return {
 
@@ -74,7 +75,7 @@ sap.ui.define([
                 div.className = 'aaic-chat-message aaic-chat-user-message';
                 div.innerHTML = `
             <div class="aaic-chat-message-bubble">
-                <p>${message}</p>
+                <p></p>
             </div>
             <div class="aaic-chat-message-timestamp">${timestamp}</div>
             `;
@@ -82,7 +83,7 @@ sap.ui.define([
 
                 // Render markdown for the new message
                 const p = div.querySelector('.aaic-chat-message-bubble p');
-                p.innerHTML = window.marked.parse(p.textContent);
+                p.innerHTML = Markdown.toHtml(message);
 
                 // Scroll to the new message
                 if (scroll === true) {
@@ -112,7 +113,7 @@ sap.ui.define([
                 div.className = 'aaic-chat-message aaic-chat-llm-message';
                 div.innerHTML = `
             <div class="aaic-chat-message-bubble">
-                <div class="markdown-content">${message}</div>
+                <div class="markdown-content"></div>
             </div>
             <div class="aaic-chat-message-timestamp">${timestamp}</div>
             `;
@@ -120,7 +121,7 @@ sap.ui.define([
 
                 // Render markdown for the new message
                 const markdownDiv = div.querySelector('.markdown-content');
-                markdownDiv.innerHTML = window.marked.parse(markdownDiv.textContent);
+                markdownDiv.innerHTML = Markdown.toHtml(message);
 
                 // Scroll to the new message
                 if (scroll === true) {
@@ -374,7 +375,7 @@ sap.ui.define([
                 let icon = this._getIcon(file);
 
                 if (file.type.startsWith("image/")) {
-                    icon = `<img src="data:${file.type};base64, ${base64File}" width="50" height="50" alt="Attachment Icon" />`;
+                    icon = `<img src="data:${Markdown.escapeHtml(file.type)};base64, ${base64File}" width="50" height="50" alt="Attachment Icon" />`;
                 }
 
                 if (seqno === 0) {
@@ -385,7 +386,7 @@ sap.ui.define([
                     <div class="aaic-attachment-icon">${icon}</div>
 
                     <div class="aaic-attachment-info">
-                        <div class="aaic-attachment-name">${file.name || "Unnamed file"}</div>
+                        <div class="aaic-attachment-name">${Markdown.escapeHtml(file.name || "Unnamed file")}</div>
                         <div class="aaic-attachment-size">${this._formatBytes(file.size)}</div>
                     </div>
 
@@ -408,7 +409,7 @@ sap.ui.define([
                     <div class="aaic-attachment-icon">${icon}</div>
 
                     <div class="aaic-attachment-info">
-                        <div class="aaic-attachment-name">${file.name || "Unnamed file"}</div>
+                        <div class="aaic-attachment-name">${Markdown.escapeHtml(file.name || "Unnamed file")}</div>
                         <div class="aaic-attachment-size">${this._formatBytes(file.size)}</div>
                     </div>
                     `;

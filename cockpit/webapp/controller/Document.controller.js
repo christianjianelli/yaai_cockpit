@@ -3,8 +3,9 @@ sap.ui.define([
     "sap/ui/core/Messaging",
     "sap/ui/core/message/Message",
 	"sap/ui/core/message/MessageType",
-    "sap/m/MessageToast"
-], (BaseController, Messaging, Message, MessageType, MessageToast) => {
+    "sap/m/MessageToast",
+    "aaic/cockpit/controller/Markdown"
+], (BaseController, Messaging, Message, MessageType, MessageToast, Markdown) => {
     "use strict";
 
     return BaseController.extend("aaic.cockpit.controller.Document", {
@@ -255,14 +256,14 @@ sap.ui.define([
 
             const codeEditor = view.byId("_IDDocumentCodeEditor");
 
-            const content = window.marked.parse(codeEditor.getValue());
+            const content = Markdown.toHtml(codeEditor.getValue());
 
             const filename = view.byId("_IDDocumentFileNameInput").getValue();
 
             printWindow.document.write(`
                 <html>
                 <head>
-                    <title>${filename}</title>
+                    <title>${Markdown.escapeHtml(filename)}</title>
                 </head>
                 <body>
                     ${content}
