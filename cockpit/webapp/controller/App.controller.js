@@ -283,8 +283,7 @@ sap.ui.define(
 
         const agentId = textAgentId.getValue();
 
-        await new Promise(resolve => setTimeout(resolve, 300));
-
+        // Disable the buttons before waiting, otherwise a double-click sends the message twice
         const buttonsIds = ["_IDAppButtonRefresh", "_IDAppButtonSend", "_IDAppButtonClear", "_IDAppButtonNewChat"];
 
         for (const buttonId of buttonsIds) {
@@ -292,13 +291,15 @@ sap.ui.define(
           button.setEnabled(false);
         }
 
-        const stopButton = view.byId("_IDAppButtonStop");
-
-        stopButton.setVisible(true);
-        
         textArea.setValue("");
 
         textArea.fireLiveChange();
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        const stopButton = view.byId("_IDAppButtonStop");
+
+        stopButton.setVisible(true);
 
         // Send User Prompt
         const sent = await Chat.sendUserPromptAsync(userPrompt, api, apiKey, agentId);
