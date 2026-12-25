@@ -149,6 +149,9 @@ sap.ui.define([
 
                     MessageToast.show(resourceBundle.getText("agentUpdated"));
 
+                    // The changes are saved, even if reading the agent again fails
+                    model.commit();
+
                 } else {
 
                     console.error('Update failed:', responseData);
@@ -168,7 +171,7 @@ sap.ui.define([
 
                 }
                 
-                this._loadData();
+                await this._loadData();
 
             } catch (error) {
 
@@ -1017,6 +1020,8 @@ sap.ui.define([
                 if(!modelData.agents[index]) {
                    
                     modelData.agents.push(agent);
+
+                    index = modelData.agents.length - 1;
                 
                 } else {
                     

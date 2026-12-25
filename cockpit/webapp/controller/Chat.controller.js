@@ -483,6 +483,8 @@ sap.ui.define([
                 if(!modelData.chats[index]) {
                    
                     modelData.chats.push(chat);
+
+                    index = modelData.chats.length - 1;
                 
                 } else {
                     
