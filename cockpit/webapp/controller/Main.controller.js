@@ -14,6 +14,11 @@ sap.ui.define([
 
             router.getRoute("RouteMain").attachPatternMatched(this.onRouteMatched, this);
 
+            // The APIs may be loaded or changed after the tiles are displayed
+            this._apisBinding = ownerComponent.getModel("apis").bindList("/apis");
+
+            this._apisBinding.attachChange(() => this._setApisTilesVisibility(this.getView()));
+
         },
 
         onRouteMatched: function (event) {
@@ -72,7 +77,7 @@ sap.ui.define([
 
         //################ Private APIs ###################
 
-        _loadData: async function(refreshStats = false) {
+        _loadData: async function() {
 
             //return;
             
@@ -82,12 +87,10 @@ sap.ui.define([
 
             const modelData = model.getData();
 
-            if (modelData.tools && !refreshStats) {
-                return;
+            // Keep the previous numbers on the tiles while they are refreshed
+            if (modelData.tools === undefined) {
+                this._setTilesState('Loading');
             }
-
-            //view.setBusy(true);
-            this._setTilesState('Loading');
          
             const endpoint = this.getEndpoint('stats');
           
@@ -97,7 +100,6 @@ sap.ui.define([
 
                 model.setData(stats);
 
-                //view.setBusy(false);
                 this._setTilesState('Loaded');
 
             } catch (error) {
@@ -148,13 +150,10 @@ sap.ui.define([
                 
                 oModelData.apis.forEach(api => {
 
-                    if (api.disabled === true) {
+                    const oTile = oView.byId(tiles[api.id]);
 
-                        const oTile = oView.byId(tiles[api.id]);
-
-                        if (oTile) {
-                            oTile.setVisible(false);
-                        }
+                    if (oTile) {
+                        oTile.setVisible(api.disabled !== true);
                     }
 
                 });

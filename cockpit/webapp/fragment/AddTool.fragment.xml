@@ -5,7 +5,7 @@
 	xmlns:u="sap.ui.unified">
 	<Dialog
 		id="_IDAddToolDialog"
-		title="{i18n>addModel}"
+		title="{i18n>addTool}"
 		class="sapUiContentPadding">
 		<content>
 			<l:VerticalLayout id="_IDAddToolVerticalLayout">

@@ -2,10 +2,10 @@
 	xmlns="sap.m"
 	xmlns:core="sap.ui.core">
 	<SelectDialog id="_IDDocumentValueHelpSelectDialog"
-		noDataText="No Documents Found"
-		title="Select Document"
+		noDataText="{i18n>noDocumentsFound}"
+		title="{i18n>selectDocument}"
 		search=".onSearchDocument"
-		searchPlaceholder="Search Documents"
+		searchPlaceholder="{i18n>searchDocument}"
 		confirm=".onDocumentValueHelpDialogClose"
 		cancel=".onDocumentValueHelpDialogClose"
 		showClearButton="true"

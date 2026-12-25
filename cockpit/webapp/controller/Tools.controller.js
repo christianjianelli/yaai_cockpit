@@ -175,8 +175,6 @@ sap.ui.define([
             MessageBox.confirm(resourceBundle.getText("confirmToolAssign"), {
 				onClose: function (sAction) {
 
-                    MessageToast.show("Action selected: " + sAction);
-
                     if (sAction !== "OK") {
                         return;
                     }            
