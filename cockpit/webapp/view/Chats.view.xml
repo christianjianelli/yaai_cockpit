@@ -30,7 +30,7 @@
             <f:DynamicPageHeader id="_IDChatsDynamicPageHeader" pinnable="true">
                 <fb:FilterBar id="_IDChatsilterBar" useToolbar="false" search=".onSearch">
                     <fb:filterGroupItems>
-                        <fb:FilterGroupItem id="_IDChatsFilterGroupItem" name="Name" label="Date" groupName="Group1" visibleInFilterBar="true">
+                        <fb:FilterGroupItem id="_IDChatsFilterGroupItem" name="Name" label="{i18n>date}" groupName="Group1" visibleInFilterBar="true">
                             <fb:control>
                                 <DynamicDateRange
                                     id="_IDChatsFilterDynamicDateRange"

@@ -30,7 +30,7 @@
             <f:DynamicPageHeader id="_IDAsyncTasksDynamicPageHeader" pinnable="true">
                 <fb:FilterBar id="_IDAsyncTasksFilterBar" useToolbar="false" search=".onSearch">
                     <fb:filterGroupItems>
-                        <fb:FilterGroupItem id="_IDAsyncTasksFilterGroupItem" name="Name" label="Date" groupName="Group1" visibleInFilterBar="true">
+                        <fb:FilterGroupItem id="_IDAsyncTasksFilterGroupItem" name="Name" label="{i18n>date}" groupName="Group1" visibleInFilterBar="true">
                             <fb:control>
                                 <DynamicDateRange
                                     id="_IDAsyncTasksFilterDynamicDateRange"
