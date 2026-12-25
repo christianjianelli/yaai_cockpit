@@ -8,6 +8,31 @@ Legend
 + : added
 - : removed
 
+2026-12-25 v1.2.6
+-------------------
+* Agents, Tools and Async Tasks - The confirmation dialog now acts on the currently selected items
+* Chat - Messages with multiple content parts no longer break the conversation display
+* Chat - JSON answers displayed as code blocks
+* Chat - Prompt and attachments restored when sending a message fails
+* Chat - Double-click on Send no longer sends the message twice
+* Chat - ABAP field symbols (e.g. <ls_data>) no longer removed from messages
+* Sequence diagram - Tool calls and messages without text bugfix
+* Unsaved changes warning fixed for pages opened by URL, document text and browser tab closing
+* Unsaved API changes no longer lost when the chat or the user settings are opened
+* Agents and Chats opened one after another by URL are now displayed
+* Search fixed in the selection dialogs
+* Special characters in filters and other request values are now encoded
+* User settings applied on save and discarded on cancel
+* Add Model dialog reset after use in the Agent view
+* Async Task details refreshed from the backend
+* Backend version compatibility check now compares the versions by number
+* Home tiles refresh, dialog titles, missing translations and typos
+! Server errors are displayed, the entered data is kept and the page is no longer left blocked
+! Only one model per API can be added in the Agent view
+! Add Model dialog in the API view refuses empty and duplicate models
++ Markdown content sanitized (DOMPurify 3.5.2) in chat messages, agent plan and document print
+- Delete button for approval requests removed, not supported by the backend
+
 2026-09-09 v1.2.3
 -------------------
 + Drop images and files into chat message text area
