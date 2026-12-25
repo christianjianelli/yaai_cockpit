@@ -162,7 +162,14 @@ sap.ui.define([
 
             const modelData = model.getData();
 
-            const llm = view.byId('_IDAddModelInput').getValue();
+            const llm = view.byId('_IDAddModelInput').getValue().trim();
+
+            const resourceBundle = view.getModel("i18n").getResourceBundle();
+
+            if (llm === "") {
+                MessageBox.error(resourceBundle.getText("llmModelFieldRequired"));
+                return;
+            }
 
             const tools = view.byId('_IDAddModelToolsCheckBox').getSelected();
             const vision = view.byId('_IDAddModelVisionCheckBox').getSelected();
@@ -170,6 +177,12 @@ sap.ui.define([
             const audio = view.byId('_IDAddModelAudioCheckBox').getSelected();
 
             const index = modelData.apis.findIndex(api => api.id === this._api);
+
+            // The backend stores each model only once per API
+            if (modelData.apis[index].models.some(element => element.model === llm)) {
+                MessageBox.error(resourceBundle.getText("modelAlreadyExists"));
+                return;
+            }
 
             modelData.apis[index].models.push({
                 "model": llm,
@@ -182,12 +195,6 @@ sap.ui.define([
 
             model.updateModelData(modelData);
 
-            view.byId('_IDAddModelInput').setValue("");
-            view.byId('_IDAddModelToolsCheckBox').setSelected(false);
-            view.byId('_IDAddModelVisionCheckBox').setSelected(false);
-            view.byId('_IDAddModelFilesCheckBox').setSelected(false);
-            view.byId('_IDAddModelAudioCheckBox').setSelected(false);
-
             this.Dialog.close();
    
         },
@@ -199,6 +206,15 @@ sap.ui.define([
 				name: "aaic.cockpit.fragment.AddModel",
                 controller: this
 			});
+
+            // Always start empty, also after the dialog was cancelled
+            const view = this.getView();
+
+            view.byId('_IDAddModelInput').setValue("");
+            view.byId('_IDAddModelToolsCheckBox').setSelected(false);
+            view.byId('_IDAddModelVisionCheckBox').setSelected(false);
+            view.byId('_IDAddModelFilesCheckBox').setSelected(false);
+            view.byId('_IDAddModelAudioCheckBox').setSelected(false);
 
 			this.Dialog.open();
 		},
